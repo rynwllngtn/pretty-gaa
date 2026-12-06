@@ -1,7 +1,18 @@
 <script setup lang="ts">
+import type { Component } from 'vue';
+import { detectVirtualPage, VirtualPages } from '@/core/detector.ts';
+import { getOriginalDom } from '@/core/dom.parser.ts';
 import VirtualHeader from './components/VirtualHeader.vue';
-import VirtualHome from './components/VirtualHome.vue';
 import VirtualSidebar from './components/VirtualSidebar.vue';
+import VirtualHome from './components/VirtualHome.vue';
+import VirtualAttendance from './components/VirtualAttendance.vue';
+
+const virtualPage: { [key: string]: Component } = {
+    [VirtualPages.home]: VirtualHome,
+    [VirtualPages.attendance]: VirtualAttendance,
+};
+
+const currentView = virtualPage[detectVirtualPage(getOriginalDom())] ?? null;
 </script>
 
 <template>
@@ -10,7 +21,7 @@ import VirtualSidebar from './components/VirtualSidebar.vue';
         <main class="virtual-main">
             <VirtualHeader/>
             <div class="main-scroll">
-                <VirtualHome/>
+                <component :is="currentView"/>
                 <footer class="virtual-footer">
                     SIGAA • STI UFCG • (83) 2101-1358 • © 2006–2026 UFRN • v4.20.11-ufcg
                 </footer>
