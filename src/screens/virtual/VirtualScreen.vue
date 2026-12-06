@@ -4,8 +4,8 @@ import { detectVirtualPage, VirtualPages } from '@/core/detector.ts';
 import { getOriginalDom } from '@/core/dom.parser.ts';
 import VirtualHeader from './components/VirtualHeader.vue';
 import VirtualSidebar from './components/VirtualSidebar.vue';
-import VirtualHome from './components/VirtualHome.vue';
-import VirtualAttendance from './components/VirtualAttendance.vue';
+import VirtualHome from './views/VirtualHome.vue';
+import VirtualAttendance from './views/VirtualAttendance.vue';
 
 const virtualPage: { [key: string]: Component } = {
     [VirtualPages.home]: VirtualHome,

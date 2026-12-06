@@ -8,15 +8,6 @@ const rules = getAttendanceRules();
 
 <template>
     <div class="virtual-attendance">
-        <section v-if="rules" class="attendance-rules">
-            <details class="rules-details" open>
-                <summary class="rules-summary">
-                    <span>Regras de frequência</span>
-                    <span class="rules-symbol">›</span>
-                </summary>
-                <p class="rules-text">{{ rules }}</p>
-            </details>
-        </section>
         <section class="attendance-records">
             <header class="section-header">
                 <h2>Mapa de Frequências</h2>
@@ -32,16 +23,25 @@ const rules = getAttendanceRules();
             </ul>
             <p v-else class="empty-state">Nenhum registro de frequência disponível.</p>
         </section>
-        <aside v-if="summary.length" class="attendance-summary">
-            <header class="section-header">
-                <h2>Resumo</h2>
-            </header>
-            <ul class="summary-list">
-                <li v-for="item in summary" class="summary-item">
-                    <span class="summary-label">{{ item.label }}</span>
-                    <strong class="summary-value">{{ item.value }}</strong>
-                </li>
-            </ul>
+        <aside v-if="summary.length || rules" class="attendance-details">
+            <section v-if="summary.length" class="attendance-summary">
+                <header class="section-header">
+                    <h2>Resumo</h2>
+                </header>
+                <ul class="summary-list">
+                    <li v-for="item in summary" class="summary-item">
+                        <span class="summary-label">{{ item.label }}</span>
+                        <strong class="summary-value">{{ item.value }}</strong>
+                    </li>
+                </ul>
+            </section>
+            <details v-if="rules" class="rules-details">
+                <summary class="rules-summary">
+                    <span>Regras de frequência</span>
+                    <span class="rules-symbol" aria-hidden="true">›</span>
+                </summary>
+                <p class="rules-text">{{ rules }}</p>
+            </details>
         </aside>
     </div>
 </template>
@@ -62,59 +62,17 @@ const rules = getAttendanceRules();
         padding: 20px;
     }
 
-    .attendance-rules {
-        grid-column: 1 / -1;
-    }
-
-    .rules-details {
-        padding: 16px 20px;
-        background: var(--color-sunglow-50);
-        border: 1px solid var(--color-sunglow-200);
-        border-left: 4px solid var(--color-accent-strong);
-        border-radius: 12px;
-
-        &[open] .rules-symbol {
-            transform: rotate(90deg);
-        }
-
-        .rules-summary {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-            font-size: 14px;
-            font-weight: 700;
-            color: var(--text-primary);
-            cursor: pointer;
-            list-style: none;
-
-            &::-webkit-details-marker {
-                display: none;
-            }
-        }
-
-        .rules-symbol {
-            font-size: 18px;
-            line-height: 1;
-            color: var(--color-sunglow-800);
-            transition: transform 0.15s ease;
-        }
-
-        .rules-text {
-            margin-top: 12px;
-            padding-top: 12px;
-            border-top: 1px solid var(--color-sunglow-200);
-            font-size: 13px;
-            line-height: 1.6;
-            color: var(--text-secondary);
-        }
-    }
-
     .attendance-records,
     .attendance-summary {
         display: flex;
         flex-direction: column;
         gap: 12px;
+    }
+
+    .attendance-details {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
     }
 
     .section-header {
@@ -137,9 +95,10 @@ const rules = getAttendanceRules();
     }
 
     .records-list {
-        display: flex;
-        flex-direction: column;
-        gap: 8px;
+        background: var(--bg-page);
+        border: 1px solid var(--border-default);
+        border-radius: 12px;
+        overflow: hidden;
     }
 
     .record-item {
@@ -147,19 +106,24 @@ const rules = getAttendanceRules();
         align-items: center;
         justify-content: space-between;
         gap: 12px;
-        padding: 12px 16px;
-        background: var(--bg-page);
-        border: 1px solid var(--border-default);
-        border-radius: 12px;
+        padding: 9px 16px;
+
+        &:not(:last-child) {
+            border-bottom: 1px solid var(--color-gray-200);
+        }
+
+        &:nth-child(even) {
+            background: var(--bg-subtle);
+        }
 
         .record-date {
-            font-size: 14px;
+            font-size: 13px;
             font-weight: 600;
             color: var(--text-primary);
         }
 
         .record-status {
-            padding: 4px 10px;
+            padding: 3px 10px;
             font-size: 12px;
             font-weight: 600;
             color: var(--color-link);
@@ -201,6 +165,51 @@ const rules = getAttendanceRules();
             font-size: 15px;
             font-weight: 700;
             color: var(--color-primary);
+        }
+    }
+
+    .rules-details {
+        padding: 16px 18px;
+        background: var(--color-sunglow-50);
+        border: 1px solid var(--color-sunglow-200);
+        border-left: 4px solid var(--color-accent-strong);
+        border-radius: 12px;
+
+        &[open] .rules-symbol {
+            transform: rotate(90deg);
+        }
+
+        .rules-summary {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text-primary);
+            cursor: pointer;
+            user-select: none;
+            list-style: none;
+
+            &::-webkit-details-marker {
+                display: none;
+            }
+        }
+
+        .rules-symbol {
+            font-size: 18px;
+            line-height: 1;
+            color: var(--color-sunglow-800);
+            transition: transform 0.15s ease;
+        }
+
+        .rules-text {
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid var(--color-sunglow-200);
+            font-size: 13px;
+            line-height: 1.6;
+            color: var(--text-secondary);
         }
     }
 
