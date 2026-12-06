@@ -104,3 +104,27 @@ export function getSideBlocks() {
         };
     });
 }
+
+export function getAttendanceRecords() {
+    return queryAllOriginalDom<HTMLTableRowElement>('#conteudo table.listing tbody tr')
+        .filter((row) => row.cells.length === 2)
+        .map((row) => {
+            const [dateCell, statusCell] = Array.from(row.cells);
+            return {
+                date: getOriginalText(dateCell ?? null),
+                status: getOriginalText(statusCell ?? null),
+                isPending: Boolean(queryOriginalDom('span', statusCell ?? null)),
+            };
+        });
+}
+
+export function getAttendanceSummary() {
+    return queryAllOriginalDom('#conteudo .botoes-show b').map((labelEl) => ({
+        label: getOriginalText(labelEl).replace(/:$/, ''),
+        value: labelEl.nextSibling?.textContent?.trim() ?? '',
+    }));
+}
+
+export function getAttendanceRules() {
+    return getOriginalText('#conteudo .descricaoOperacao');
+}
