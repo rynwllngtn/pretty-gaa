@@ -3,6 +3,7 @@ export enum Pages {
     login = 'login',
     portal = 'portal',
     virtualClass = 'virtualClass',
+    report = 'report',
 }
 
 interface PagesInterface {
@@ -21,6 +22,16 @@ interface VirtualPagesInterface {
     matches: (doc: ParentNode) => boolean;
 }
 
+export enum ReportPages {
+    unknown = 'unknown',
+    courseGrades = 'courseGrades',
+}
+
+interface ReportPagesInterface {
+    page: ReportPages;
+    matches: (doc: ParentNode) => boolean;
+}
+
 const PagesRegistry: PagesInterface[] = [
     {
         page: Pages.login,
@@ -33,6 +44,10 @@ const PagesRegistry: PagesInterface[] = [
     {
         page: Pages.virtualClass,
         matches: doc => Boolean(doc.getElementById('barraDireita') && detectVirtualPage(doc) !== VirtualPages.unknown)
+    },
+    {
+        page: Pages.report,
+        matches: doc => Boolean(doc.getElementById('relatorio') && detectReportPage(doc) !== ReportPages.unknown)
     }
 ]
 
@@ -56,4 +71,17 @@ export function detectVirtualPage(doc: ParentNode | null = document): VirtualPag
     if (!doc) return VirtualPages.unknown;
     const pageFound = VirtualPagesRegistry.find(page => page.matches(doc));
     return pageFound ? pageFound.page : VirtualPages.unknown;
+}
+
+const ReportPagesRegistry: ReportPagesInterface[] = [
+    {
+        page: ReportPages.courseGrades,
+        matches: root => Boolean(root.querySelector('#relatorio .notas') && root.querySelector('#relatorio-cabecalho a[href*="/ava/"]'))
+    },
+];
+
+export function detectReportPage(doc: ParentNode | null = document): ReportPages {
+    if (!doc) return ReportPages.unknown;
+    const pageFound = ReportPagesRegistry.find(page => page.matches(doc));
+    return pageFound ? pageFound.page : ReportPages.unknown;
 }
