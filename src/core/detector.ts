@@ -25,6 +25,7 @@ interface VirtualPagesInterface {
 export enum ReportPages {
     unknown = 'unknown',
     courseGrades = 'courseGrades',
+    allGrades = 'allGrades',
 }
 
 interface ReportPagesInterface {
@@ -77,6 +78,10 @@ const ReportPagesRegistry: ReportPagesInterface[] = [
     {
         page: ReportPages.courseGrades,
         matches: root => Boolean(root.querySelector('#relatorio .notas') && root.querySelector('#relatorio-cabecalho a[href*="/ava/"]'))
+    },
+    {
+        page: ReportPages.allGrades,
+        matches: root => Boolean(root.querySelector('#relatorio #identificacao') && root.querySelector('#relatorio .notas'))
     },
 ];
 
