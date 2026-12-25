@@ -27,6 +27,7 @@ export enum ReportPages {
     unknown = 'unknown',
     courseGrades = 'courseGrades',
     allGrades = 'allGrades',
+    enrollment = 'enrollment',
 }
 
 interface ReportPagesInterface {
@@ -87,6 +88,10 @@ const ReportPagesRegistry: ReportPagesInterface[] = [
     {
         page: ReportPages.allGrades,
         matches: root => Boolean(root.querySelector('#relatorio #identificacao') && root.querySelector('#relatorio .notas'))
+    },
+    {
+        page: ReportPages.enrollment,
+        matches: root => Boolean(root.querySelector('#relatorio #matriculas'))
     },
 ];
 
