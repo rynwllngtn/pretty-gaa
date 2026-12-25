@@ -128,3 +128,40 @@ export function getAttendanceSummary() {
 export function getAttendanceRules() {
     return getOriginalText('#conteudo .descricaoOperacao');
 }
+
+function getParticipantDetails(cell: Element) {
+    return queryAllOriginalDom('em', cell).map((em) => ({
+        label: em.previousSibling?.textContent?.replace(/:\s*$/, '').trim() ?? '',
+        value: getOriginalText(em),
+    }));
+}
+
+export function getParticipantGroups() {
+    return queryAllOriginalDom('#conteudo table.participantes').map((table, index) => {
+        const legend = table.previousElementSibling?.querySelector('legend') ?? null;
+        const participants = queryAllOriginalDom('tbody td', table)
+            .filter((cell) => queryOriginalDom('strong', cell))
+            .map((cell) => {
+                const nameEl = queryOriginalDom('strong', cell);
+                const link = queryOriginalDom<HTMLAnchorElement>('a', nameEl);
+                const avatar = queryOriginalDom<HTMLImageElement>('img', cell.previousElementSibling);
+                const details = getParticipantDetails(cell);
+
+                return {
+                    name: getOriginalText(nameEl),
+                    profileUrl: link?.href,
+                    avatarUrl: avatar?.src ?? '/sigaa/img/no_picture.png',
+                    details,
+                    course: details[0]?.value ?? '',
+                    registration: details[1]?.value ?? '',
+                    email: details.find((item) => item.value.includes('@'))?.value ?? '',
+                };
+            });
+
+        return {
+            title: getOriginalText(legend),
+            isTeacherGroup: index === 0,
+            participants,
+        };
+    });
+}
