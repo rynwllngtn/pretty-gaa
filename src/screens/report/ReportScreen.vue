@@ -5,10 +5,12 @@ import { getOriginalDom } from '@/core/dom.parser.ts';
 import ReportHeader from './components/ReportHeader.vue';
 import ReportAllGrades from './views/ReportAllGrades.vue';
 import ReportCourseGrades from './views/ReportCourseGrades.vue';
+import ReportEnrollment from './views/ReportEnrollment.vue';
 
 const reportPage: { [key: string]: Component } = {
     [ReportPages.courseGrades]: ReportCourseGrades,
     [ReportPages.allGrades]: ReportAllGrades,
+    [ReportPages.enrollment]: ReportEnrollment,
 };
 
 const currentView = reportPage[detectReportPage(getOriginalDom())] ?? null;

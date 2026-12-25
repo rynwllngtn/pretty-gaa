@@ -67,3 +67,72 @@ export function getAllGrades() {
         semesters,
     };
 }
+
+function getEnrollmentInfo() {
+    return queryAllOriginalDom('#relatorio #identificacao tbody tr').flatMap((row) => {
+        const cells = queryAllOriginalDom('td', row);
+        const pairs = [];
+        for (let i = 0; i < cells.length; i += 2) {
+            pairs.push({
+                label: getOriginalText(cells[i] ?? null).replace(/:$/, ''),
+                value: getOriginalText(cells[i + 1] ?? null),
+            });
+        }
+        return pairs;
+    });
+}
+
+function getEnrollmentCourses() {
+    return queryAllOriginalDom('#relatorio #matriculas tbody tr').map((row) => ({
+        code: getOriginalText('.codigo', row),
+        name: getOriginalText('.componente', row),
+        teachers: getOriginalText('.docente', row),
+        type: getOriginalText('.tipoComponente', row),
+        location: getOriginalText('.local', row),
+        classCode: getOriginalText('.turma', row),
+        status: getOriginalText('.status', row),
+        schedule: getOriginalText('.horario', row),
+    }));
+}
+
+function getEnrollmentSchedule() {
+    const rows = queryAllOriginalDom('#relatorio #horario tbody tr')
+        .map((row) => queryAllOriginalDom('td', row).map((td) => getOriginalText(td)))
+        .filter((cells) => cells.length > 1);
+
+    const headers = rows[0] ?? [];
+    const slots = rows
+        .slice(1)
+        .filter((cells) => cells.slice(1).some((value) => value !== '---'))
+        .map((cells) =>
+            cells.map((value, i) => ({
+                value: value === '---' ? '—' : value,
+                type: i === 0 ? 'time' : 'day',
+                isEmpty: value === '---',
+            }))
+        );
+
+    return { headers, slots };
+}
+
+export function getEnrollmentCertificate() {
+    const coursesTable = queryOriginalDom('#relatorio #matriculas');
+    const scheduleTable = queryOriginalDom('#relatorio #horario');
+    const authSpans = queryAllOriginalDom('#relatorio #autenticacao p span');
+
+    return {
+        title: getOriginalText('#relatorio > h3'),
+        info: getEnrollmentInfo(),
+        coursesTitle: getOriginalText(coursesTable?.previousElementSibling ?? null),
+        courseHeaders: queryAllOriginalDom('thead tr:first-child th', coursesTable).map((th) => getOriginalText(th)),
+        courses: getEnrollmentCourses(),
+        scheduleTitle: getOriginalText(scheduleTable?.previousElementSibling ?? null).replace(/:$/, ''),
+        schedule: getEnrollmentSchedule(),
+        auth: {
+            title: getOriginalText('#relatorio #autenticacao h4'),
+            text: getOriginalText('#relatorio #autenticacao p'),
+            url: getOriginalText(authSpans[0] ?? null),
+            code: getOriginalText(authSpans[1] ?? null),
+        },
+    };
+}
