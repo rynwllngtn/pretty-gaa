@@ -15,6 +15,7 @@ export enum VirtualPages {
     unknown = 'unknown',
     home = 'home',
     attendance = 'attendance',
+    participants = 'participants',
 }
 
 interface VirtualPagesInterface {
@@ -65,6 +66,10 @@ const VirtualPagesRegistry: VirtualPagesInterface[] = [
     {
         page: VirtualPages.attendance,
         matches: root => Boolean(root.querySelector('#conteudo form[action*="FrequenciaAluno"]')),
+    },
+    {
+        page: VirtualPages.participants,
+        matches: root => Boolean(root.querySelector('#conteudo form[action*="participantes"]')),
     },
 ];
 

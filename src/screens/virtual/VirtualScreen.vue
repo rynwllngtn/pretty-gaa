@@ -6,10 +6,12 @@ import VirtualHeader from './components/VirtualHeader.vue';
 import VirtualSidebar from './components/VirtualSidebar.vue';
 import VirtualHome from './views/VirtualHome.vue';
 import VirtualAttendance from './views/VirtualAttendance.vue';
+import VirtualParticipants from './views/VirtualParticipants.vue';
 
 const virtualPage: { [key: string]: Component } = {
     [VirtualPages.home]: VirtualHome,
     [VirtualPages.attendance]: VirtualAttendance,
+    [VirtualPages.participants]: VirtualParticipants,
 };
 
 const currentView = virtualPage[detectVirtualPage(getOriginalDom())] ?? null;
