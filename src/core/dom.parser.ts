@@ -36,3 +36,28 @@ export function clickOriginalSubmit(target: string, root: ParentNode | null = ge
     button.click();
     return true;
 }
+
+function getAlertLines(item: Element) {
+    const lines: string[] = [];
+    let current = '';
+
+    for (const node of Array.from(item.childNodes)) {
+        if (node.nodeName === 'BR') {
+            const text = current.replace(/\s+/g, ' ').trim();
+            if (text) lines.push(text);
+            current = '';
+            continue;
+        }
+        current += node.textContent ?? '';
+    }
+
+    const last = current.replace(/\s+/g, ' ').trim();
+    if (last) lines.push(last);
+    return lines;
+}
+
+export function getOriginalAlerts() {
+    return queryAllOriginalDom('#painel-erros li')
+        .map(getAlertLines)
+        .filter((lines) => lines.length > 0);
+}
