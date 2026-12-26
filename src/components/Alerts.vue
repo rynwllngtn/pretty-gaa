@@ -2,9 +2,12 @@
 import { onMounted, onUnmounted, ref } from 'vue';
 import { getOriginalAlerts } from '@/core/dom.parser.ts';
 
-const alerts = ref(getOriginalAlerts());
+const initialAlerts = getOriginalAlerts();
+const key = initialAlerts.join('|');
+const alerts = ref(key !== sessionStorage.getItem('dismissed-alert') ? initialAlerts : []);
 
 function closeAll() {
+    sessionStorage.setItem('dismissed-alert', key);
     alerts.value = [];
 }
 
