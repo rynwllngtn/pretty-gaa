@@ -2,9 +2,25 @@ import { createApp } from 'vue';
 import App from '../App.vue';
 
 import { detectPage } from '../core/detector.ts';
-import { getScreen } from "@/screens";
+import { getScreen } from '@/screens';
 
 import '../style.css';
+
+const originalId = 'sigaa-dom';
+
+function applyCloak() {
+    const style = document.createElement('style');
+    style.textContent = `
+        html.background {
+            background-image: none !important;
+        }
+        body {
+            visibility: hidden !important;
+        }
+    `;
+    document.documentElement.appendChild(style);
+    return style;
+}
 
 function waitForBody(): Promise<void> {
     if (document.readyState !== 'loading' && document.body) {
@@ -15,23 +31,47 @@ function waitForBody(): Promise<void> {
     });
 }
 
+function wrapOriginalDOM() {
+    if (document.getElementById(originalId) instanceof HTMLDivElement) {
+        return;
+    }
+
+    const wrapper = document.createElement('div');
+    wrapper.id = originalId;
+    wrapper.style.position = 'fixed';
+    wrapper.style.inset = '0';
+    wrapper.style.opacity = '0';
+    wrapper.style.visibility = 'hidden';
+    wrapper.style.overflow = 'hidden';
+    wrapper.style.pointerEvents = 'none';
+
+    const nodes = Array.from(document.body.childNodes).filter(
+        node => node.nodeName !== 'SCRIPT'
+    );
+
+    wrapper.append(...nodes);
+    document.body.appendChild(wrapper);
+}
+
 export default defineContentScript({
     matches: ['*://*.edu.br/sigaa/*'],
     cssInjectionMode: 'ui',
     runAt: 'document_start',
 
     async main(ctx) {
-        await waitForBody();
+        const cloak = applyCloak();
 
-        const currentPage = detectPage();
-        if (getScreen(currentPage)) {
+        try {
+            await waitForBody();
+            const currentPage = detectPage();
+            if (getScreen(currentPage)) return;
+
             wrapOriginalDOM();
             const ui = await createShadowRootUi(ctx, {
                 name: 'prettygaa-dom',
                 position: 'inline',
                 anchor: 'body',
-
-                onMount(container): any {
+                onMount(container) {
                     const app = createApp(App, { page: currentPage });
                     app.mount(container);
                     return app;
@@ -42,29 +82,8 @@ export default defineContentScript({
             });
             ui.mount();
         }
+        finally {
+            cloak.remove();
+        }
     },
 });
-
-const originalId = 'sigaa-dom';
-function wrapOriginalDOM() {
-    const original = document.getElementById(originalId);
-    if (original instanceof HTMLDivElement) {
-        return original;
-    }
-
-    const wrapper = document.createElement('div');
-    wrapper.id = originalId;
-    wrapper.style.position = 'fixed';
-    wrapper.style.inset = '0';
-    wrapper.style.opacity = '0';
-    wrapper.style.overflow = 'hidden';
-    wrapper.style.pointerEvents = 'none';
-
-    const nodes = Array.from(document.body.childNodes).filter(
-        node => node.nodeName !== 'SCRIPT'
-    );
-
-    wrapper.append(...nodes);
-    document.body.appendChild(wrapper);
-    return wrapper;
-}
