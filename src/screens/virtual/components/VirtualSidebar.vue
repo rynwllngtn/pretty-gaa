@@ -1,17 +1,25 @@
 <script setup lang="ts">
 import { getAvailableCourses, getMenuGroups, getSidebarLinks } from '../virtual.parser.ts';
 
+defineProps<{ open: boolean }>();
+const emit = defineEmits<{ close: [] }>();
+
 const links = getSidebarLinks();
 const courses = getAvailableCourses();
 const menuGroups = getMenuGroups();
 </script>
 
 <template>
-    <aside class="virtual-sidebar">
+    <aside class="virtual-sidebar" :class="{ open }">
         <header class="sigaa-identification">
-            <div class="sigaa-name">
-                <strong>SIGAA</strong>
-                <span>UFCG</span>
+            <div class="sigaa-brand">
+                <div class="sigaa-name">
+                    <strong>SIGAA</strong>
+                    <span>UFCG</span>
+                </div>
+                <button type="button" class="close-menu" @click="emit('close')">
+                    ×
+                </button>
             </div>
             <p class="sigaa-description">Sistema Integrado de Gestão de Atividades Acadêmicas</p>
         </header>
@@ -80,10 +88,19 @@ const menuGroups = getMenuGroups();
     border-right: 3px solid var(--color-accent-strong);
 
     @media (max-width: 768px) {
-        overflow: visible;
+        position: fixed;
+        inset: 0 auto 0 0;
+        z-index: 50;
+        width: min(85vw, 340px);
         padding: 24px 0 20px;
-        border-right: none;
-        border-bottom: 2px solid var(--color-accent-strong);
+        transform: translateX(-100%);
+        visibility: hidden;
+        transition: transform 0.2s ease, visibility 0.2s ease;
+
+        &.open {
+            transform: translateX(0);
+            visibility: visible;
+        }
     }
 
     .sigaa-identification {
@@ -95,6 +112,37 @@ const menuGroups = getMenuGroups();
 
         @media (max-width: 768px) {
             padding: 0 20px;
+        }
+
+        .sigaa-brand {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .close-menu {
+            display: none;
+            width: 32px;
+            height: 32px;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            line-height: 1;
+            color: var(--text-on-dark-muted);
+            background: transparent;
+            border: 1px solid var(--border-on-dark);
+            border-radius: 8px;
+            cursor: pointer;
+
+            &:hover {
+                color: var(--text-on-dark);
+                background: var(--bg-sidebar-hover);
+            }
+
+            @media (max-width: 768px) {
+                display: flex;
+            }
         }
 
         .sigaa-name {
@@ -148,7 +196,6 @@ const menuGroups = getMenuGroups();
         }
 
         @media (max-width: 768px) {
-            overflow-y: visible;
             scrollbar-gutter: auto;
             padding: 20px 20px 0;
         }

@@ -2,6 +2,7 @@
 import { ref} from "vue";
 import { setLoginInput, setPasswordInput, submitLoginInput, getRecoveryLinks } from "../login.parser.ts";
 
+const emit = defineEmits<{ openMenu: [] }>();
 const user = ref("");
 const password = ref("");
 
@@ -16,6 +17,17 @@ function clickSubmit() {
 
 <template>
     <main class="login-main">
+        <div class="mobile-bar">
+            <button type="button" class="menu-button" @click="emit('openMenu')">
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                    <path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                </svg>
+            </button>
+            <div class="mobile-brand">
+                <strong>SIGAA</strong>
+                <span>UFCG</span>
+            </div>
+        </div>
         <form class="login-form" @submit.prevent="clickSubmit">
             <header class="login-title">
                 <h1>Entrar no Sistema</h1>
@@ -54,9 +66,57 @@ function clickSubmit() {
     background-size: 100% 100%, 12px 12px, 12px 12px;
 
     @media (max-width: 768px) {
-        order: -1;
-        overflow-y: visible;
-        padding: 36px 20px 24px;
+        flex: 1;
+        padding: 16px 20px 20px;
+    }
+
+    .mobile-bar {
+        display: none;
+
+        @media (max-width: 768px) {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding-bottom: 16px;
+        }
+
+        .menu-button {
+            flex-shrink: 0;
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--color-primary);
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-default);
+            border-radius: 8px;
+            cursor: pointer;
+
+            &:hover {
+                background: var(--color-navy-50);
+                border-color: var(--border-focus);
+            }
+        }
+
+        .mobile-brand {
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+
+            & strong {
+                font-size: 18px;
+                font-weight: 800;
+                color: var(--color-primary);
+            }
+
+            & span {
+                font-size: 12px;
+                font-weight: 700;
+                letter-spacing: 0.1em;
+                color: var(--color-accent-strong);
+            }
+        }
     }
 
     .login-form {
