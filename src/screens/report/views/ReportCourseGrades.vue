@@ -159,5 +159,49 @@ const grades = getCourseGrades();
             border-color: var(--border-default);
         }
     }
+
+    @media screen and (max-width: 768px) {
+        .grades-list {
+            display: flex;
+            flex-direction: column;
+            overflow-x: visible;
+        }
+
+        .grade-cell {
+            min-height: 44px;
+            flex-direction: row;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 10px 16px;
+
+            &:not(:last-child) {
+                border-bottom: 1px solid var(--color-gray-200);
+            }
+
+            &.unit + .summary {
+                border-left: none;
+            }
+
+            .cell-label {
+                width: auto;
+                padding: 0;
+                text-align: left;
+                background: transparent;
+                border-bottom: none;
+            }
+
+            .cell-value {
+                margin: 0;
+                padding: 0;
+                font-size: 13px;
+                text-align: right;
+                white-space: normal;
+            }
+
+            &.unit .cell-value {
+                padding: 3px 10px;
+            }
+        }
+    }
 }
 </style>

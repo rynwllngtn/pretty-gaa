@@ -15,9 +15,6 @@ const header = getReportHeaderInfo();
                 <span v-if="header.issuedAt" class="issued-at">{{ header.issuedAt }}</span>
             </div>
             <div class="header-actions">
-                <a v-if="header.originHref" :href="header.originHref" class="action-button">
-                    ← {{ header.originLabel }}
-                </a>
                 <button type="button" class="action-button" @click="header.goBack()">
                     Voltar
                 </button>
@@ -45,8 +42,10 @@ const header = getReportHeaderInfo();
         margin: 0 auto;
         padding: 16px 32px;
 
-        @media (max-width: 768px) {
-            flex-wrap: wrap;
+        @media screen and (max-width: 768px) {
+            flex-direction: column;
+            align-items: stretch;
+            gap: 12px;
             padding: 14px 20px;
         }
     }
@@ -56,6 +55,10 @@ const header = getReportHeaderInfo();
         align-items: baseline;
         gap: 12px;
         flex-wrap: wrap;
+
+        @media screen and (max-width: 768px) {
+            justify-content: space-between;
+        }
 
         .sigaa-name {
             display: flex;
@@ -86,6 +89,10 @@ const header = getReportHeaderInfo();
         align-items: center;
         gap: 8px;
         flex-wrap: wrap;
+
+        @media screen and (max-width: 768px) {
+            justify-content: space-between;
+        }
 
         .action-button {
             padding: 8px 14px;
