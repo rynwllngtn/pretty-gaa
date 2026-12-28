@@ -1,4 +1,5 @@
 import { detectPage } from '@/core/detector.ts';
+import { isExtensionEnabled } from '@/core/settings.ts';
 import { getScreen } from '@/screens';
 import { applyCloak, applyViewportMeta, mountApp, waitForOriginalDOM } from './mount.ts';
 import '@/style.css';
@@ -9,6 +10,8 @@ export default defineContentScript({
     runAt: 'document_start',
 
     async main(ctx) {
+        if (!(await isExtensionEnabled())) return;
+
         const cloak = applyCloak();
         const viewport = await applyViewportMeta();
         try {
