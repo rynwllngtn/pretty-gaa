@@ -1,16 +1,24 @@
 <script setup lang="ts">
 import { getRegisterLinks, getSystemsLinks } from "../login.parser.ts";
 
+defineProps<{ open: boolean }>();
+const emit = defineEmits<{ close: [] }>();
+
 const integratedSystems = getSystemsLinks();
 const registrationProfiles = getRegisterLinks();
 </script>
 
 <template>
-    <aside class="login-sidebar">
+    <aside class="login-sidebar" :class="{ open }">
         <header class="sigaa-identification">
-            <div class="sigaa-name">
-                <strong>SIGAA</strong>
-                <span>UFCG</span>
+            <div class="sigaa-brand">
+                <div class="sigaa-name">
+                    <strong>SIGAA</strong>
+                    <span>UFCG</span>
+                </div>
+                <button type="button" class="close-menu" @click="emit('close')">
+                    ×
+                </button>
             </div>
             <p class="sigaa-description">Sistema Integrado de Gestão de Atividades Acadêmicas</p>
         </header>
@@ -52,10 +60,19 @@ const registrationProfiles = getRegisterLinks();
     border-right: 3px solid var(--color-accent-strong);
 
     @media (max-width: 768px) {
-        overflow-y: visible;
+        position: fixed;
+        inset: 0 auto 0 0;
+        z-index: 50;
+        width: min(85vw, 340px);
         padding: 24px 20px 20px;
-        border-right: none;
-        border-top: 2px solid var(--color-accent-strong);
+        transform: translateX(-100%);
+        visibility: hidden;
+        transition: transform 0.2s ease, visibility 0.2s ease;
+
+        &.open {
+            transform: translateX(0);
+            visibility: visible;
+        }
     }
 
     .systems-title,
@@ -71,6 +88,37 @@ const registrationProfiles = getRegisterLinks();
         display: flex;
         flex-direction: column;
         gap: 8px;
+
+        .sigaa-brand {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .close-menu {
+            display: none;
+            width: 32px;
+            height: 32px;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            line-height: 1;
+            color: var(--text-on-dark-muted);
+            background: transparent;
+            border: 1px solid var(--border-on-dark);
+            border-radius: 8px;
+            cursor: pointer;
+
+            &:hover {
+                color: var(--text-on-dark);
+                background: var(--bg-sidebar-hover);
+            }
+
+            @media (max-width: 768px) {
+                display: flex;
+            }
+        }
 
         .sigaa-name {
             display: flex;
@@ -148,10 +196,6 @@ const registrationProfiles = getRegisterLinks();
         gap: 10px;
         padding-top: 20px;
         border-top: 1px solid var(--border-on-dark);
-
-        @media (max-width: 768px) {
-            margin-top: 0;
-        }
 
         .registration-list {
             display: flex;

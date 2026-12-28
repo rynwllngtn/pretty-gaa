@@ -1,17 +1,25 @@
 <script setup lang="ts">
 import { getHeaderInfo } from '../virtual.parser.ts';
 
+const emit = defineEmits<{ openMenu: [] }>();
 const header = getHeaderInfo();
 </script>
 
 <template>
     <header class="virtual-header">
-        <div class="header-course">
-            <div class="course-meta">
-                <span>{{ header.code }}</span>
-                <span v-if="header.details">{{ header.details }}</span>
+        <div class="header-top">
+            <button type="button" class="menu-button" @click="emit('openMenu')">
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                    <path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                </svg>
+            </button>
+            <div class="header-course">
+                <div class="course-meta">
+                    <span>{{ header.code }}</span>
+                    <span v-if="header.details">{{ header.details }}</span>
+                </div>
+                <strong class="course-name">{{ header.name }}</strong>
             </div>
-            <strong class="course-name">{{ header.name }}</strong>
         </div>
         <div v-if="header.progress.lessonsCount" class="header-progress">
             <div class="progress-info">
@@ -38,7 +46,38 @@ const header = getHeaderInfo();
     @media (max-width: 768px) {
         flex-direction: column;
         align-items: stretch;
-        padding: 16px 20px;
+        padding: 12px 16px;
+        gap: 12px;
+    }
+
+    .header-top {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 0;
+    }
+
+    .menu-button {
+        display: none;
+        flex-shrink: 0;
+        width: 36px;
+        height: 36px;
+        align-items: center;
+        justify-content: center;
+        color: var(--color-primary);
+        background: var(--bg-subtle);
+        border: 1px solid var(--border-default);
+        border-radius: 8px;
+        cursor: pointer;
+
+        &:hover {
+            background: var(--color-navy-50);
+            border-color: var(--border-focus);
+        }
+
+        @media (max-width: 768px) {
+            display: flex;
+        }
     }
 
     .header-course {
@@ -71,6 +110,10 @@ const header = getHeaderInfo();
         display: flex;
         flex-direction: column;
         gap: 6px;
+
+        @media (max-width: 768px) {
+            min-width: 0;
+        }
 
         .progress-info {
             display: flex;

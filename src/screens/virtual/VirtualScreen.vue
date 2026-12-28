@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ref } from 'vue';
 import type { Component } from 'vue';
 import { detectVirtualPage, VirtualPages } from '@/core/detector.ts';
 import { getOriginalDom } from '@/core/dom.parser.ts';
@@ -15,13 +16,15 @@ const virtualPage: { [key: string]: Component } = {
 };
 
 const currentView = virtualPage[detectVirtualPage(getOriginalDom())] ?? null;
+const isMenuOpen = ref(false);
 </script>
 
 <template>
     <div class="virtual-layout">
-        <VirtualSidebar/>
+        <div v-if="isMenuOpen" class="sidebar-backdrop" @click="isMenuOpen = false"/>
+        <VirtualSidebar :open="isMenuOpen" @close="isMenuOpen = false"/>
         <main class="virtual-main">
-            <VirtualHeader/>
+            <VirtualHeader @open-menu="isMenuOpen = true"/>
             <div class="main-scroll">
                 <component :is="currentView"/>
                 <footer class="virtual-footer">
@@ -44,11 +47,24 @@ const currentView = virtualPage[detectVirtualPage(getOriginalDom())] ?? null;
     @media (max-width: 768px) {
         display: flex;
         flex-direction: column;
-        overflow-y: auto;
+    }
+}
+
+.sidebar-backdrop {
+    display: none;
+
+    @media (max-width: 768px) {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 40;
+        background: oklch(from var(--color-navy-950) l c h / 0.45);
     }
 }
 
 .virtual-main {
+    min-height: 0;
+    flex: 1;
     display: flex;
     flex-direction: column;
     overflow: hidden;
@@ -59,10 +75,6 @@ const currentView = virtualPage[detectVirtualPage(getOriginalDom())] ?? null;
         radial-gradient(oklch(from var(--color-gray-400) l c h / 0.3) 1px, transparent 1px);
     background-position: 0 0, 0 0, 6px 6px;
     background-size: 100% 100%, 12px 12px, 12px 12px;
-
-    @media (max-width: 768px) {
-        overflow: visible;
-    }
 }
 
 .main-scroll {
@@ -88,7 +100,6 @@ const currentView = virtualPage[detectVirtualPage(getOriginalDom())] ?? null;
     }
 
     @media (max-width: 768px) {
-        overflow-y: visible;
         scrollbar-gutter: auto;
     }
 

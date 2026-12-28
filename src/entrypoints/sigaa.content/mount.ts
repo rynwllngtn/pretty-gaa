@@ -7,11 +7,11 @@ import type { Pages } from '@/core/detector.ts';
 
 const ORIGINAL_DOM = 'sigaa-dom';
 const APP_NAME = 'prettygaa-dom';
+const VIEWPORT_CONTENT = 'width=device-width, initial-scale=1';
 
 const CLOAK_STYLE = `
     html:root, html:root.background {
         min-height: 100vh !important;
-        background-color: oklch(98.5% 0.002 247.839) !important;
         background: linear-gradient(
             to right,
             oklch(26.75% 0.058 266.3) clamp(310px, 30%, 410px),
@@ -20,7 +20,7 @@ const CLOAK_STYLE = `
     }
     @media (max-width: 768px) {
         html:root, html:root.background {
-            background-image: none !important;
+            background: oklch(98.5% 0.002 247.839) !important;
         }
     }
     body {
@@ -42,6 +42,31 @@ export function applyCloak() {
     style.textContent = CLOAK_STYLE;
     document.documentElement.appendChild(style);
     return style;
+}
+
+function waitForHead() {
+    if (document.head) {
+        return Promise.resolve();
+    }
+    return new Promise<void>((resolve) => {
+        const observer = new MutationObserver(() => {
+            if (!document.head) return;
+            observer.disconnect();
+            resolve();
+        });
+        observer.observe(document.documentElement, { childList: true });
+    });
+}
+
+export async function applyViewportMeta() {
+    await waitForHead();
+    if (document.querySelector('meta[name="viewport"]')) return null;
+
+    const meta = document.createElement('meta');
+    meta.name = 'viewport';
+    meta.content = VIEWPORT_CONTENT;
+    document.head.appendChild(meta);
+    return meta;
 }
 
 export function waitForOriginalDOM() {
@@ -73,6 +98,7 @@ export async function mountApp(ctx: ContentScriptContext, page: Pages) {
         name: APP_NAME,
         position: 'inline',
         anchor: 'body',
+        isolateEvents: ['touchend'],
         onMount(container) {
             const app = createApp(App, { page });
             app.mount(container);

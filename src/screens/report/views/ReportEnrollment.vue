@@ -2,6 +2,16 @@
 import { getEnrollmentCertificate } from '../report.parser.ts';
 
 const enrollment = getEnrollmentCertificate();
+
+const scheduleDays = enrollment.schedule.headers.slice(1).map((day, i) => {
+    const items = [];
+    for (const row of enrollment.schedule.slots) {
+        const cell = row[i + 1];
+        if (!cell || cell.isEmpty) continue;
+        items.push({ time: row[0]?.value ?? '', code: cell.value });
+    }
+    return { day, items };
+}).filter((group) => group.items.length > 0);
 </script>
 
 <template>
@@ -17,7 +27,7 @@ const enrollment = getEnrollmentCertificate();
         </header>
         <section class="enrollment-section">
             <h2 class="section-title">{{ enrollment.coursesTitle }}</h2>
-            <div class="table-card">
+            <div class="table-card courses-card">
                 <table class="courses-table">
                     <thead>
                         <tr>
@@ -27,7 +37,7 @@ const enrollment = getEnrollmentCertificate();
                     <tbody>
                         <tr v-for="course in enrollment.courses">
                             <td class="course-code">{{ course.code }}</td>
-                            <td>
+                            <td class="course-details">
                                 <div class="course-main">
                                     <strong class="course-name">{{ course.name }}</strong>
                                     <span class="course-teachers">{{ course.teachers }}</span>
@@ -37,11 +47,18 @@ const enrollment = getEnrollmentCertificate();
                                     </div>
                                 </div>
                             </td>
-                            <td class="course-class">{{ course.classCode }}</td>
+                            <td class="course-class">
+                                <span class="cell-label">{{ enrollment.courseHeaders[2] }}</span>
+                                {{ course.classCode }}
+                            </td>
                             <td class="course-status">
+                                <span class="cell-label">{{ enrollment.courseHeaders[3] }}</span>
                                 <span class="status-pill">{{ course.status }}</span>
                             </td>
-                            <td class="course-schedule">{{ course.schedule }}</td>
+                            <td class="course-schedule">
+                                <span class="cell-label">{{ enrollment.courseHeaders[4] }}</span>
+                                {{ course.schedule }}
+                            </td>
                         </tr>
                     </tbody>
                 </table>
@@ -49,7 +66,7 @@ const enrollment = getEnrollmentCertificate();
         </section>
         <section v-if="enrollment.schedule.slots.length" class="enrollment-section">
             <h2 class="section-title">{{ enrollment.scheduleTitle }}</h2>
-            <div class="table-card">
+            <div class="table-card schedule-card">
                 <table class="schedule-table">
                     <thead>
                         <tr>
@@ -67,6 +84,17 @@ const enrollment = getEnrollmentCertificate();
                     </tbody>
                 </table>
             </div>
+            <ul v-if="scheduleDays.length" class="schedule-mobile">
+                <li v-for="group in scheduleDays" class="schedule-day">
+                    <span class="day-label">{{ group.day }}</span>
+                    <ul class="day-slots">
+                        <li v-for="item in group.items" class="day-slot">
+                            <span class="slot-time">{{ item.time }}</span>
+                            <span class="slot-code">{{ item.code }}</span>
+                        </li>
+                    </ul>
+                </li>
+            </ul>
         </section>
         <section class="auth-card">
             <h2 class="auth-title">{{ enrollment.auth.title }}</h2>
@@ -215,6 +243,10 @@ const enrollment = getEnrollmentCertificate();
 
     .courses-table {
         min-width: 780px;
+
+        .cell-label {
+            display: none;
+        }
 
         & thead th {
             text-align: center;
@@ -426,6 +458,169 @@ const enrollment = getEnrollmentCertificate();
             background: var(--color-sunglow-100);
             border: 1px solid var(--color-sunglow-300);
             border-radius: 6px;
+        }
+    }
+
+    .schedule-mobile {
+        display: none;
+    }
+
+    @media screen and (max-width: 768px) {
+        .courses-card {
+            background: transparent;
+            border: none;
+            overflow-x: visible;
+        }
+
+        .courses-table {
+            display: block;
+            min-width: 0;
+
+            & thead {
+                display: none;
+            }
+
+            & tbody {
+                display: flex;
+                flex-direction: column;
+                gap: 12px;
+
+                & tr {
+                    display: flex;
+                    flex-direction: column;
+                    background: var(--bg-page);
+                    border: 1px solid var(--border-default);
+                    border-radius: 12px;
+                    overflow: hidden;
+
+                    &:nth-child(even) {
+                        background: var(--bg-page);
+                    }
+
+                    &:not(:last-child) td.course-code,
+                    &:not(:last-child) td:last-child {
+                        border-bottom: none;
+                    }
+                }
+
+                & td {
+                    min-height: 44px;
+                    display: flex;
+                    align-items: center;
+                    justify-content: space-between;
+                    gap: 12px;
+                    padding: 10px 16px;
+                    text-align: right;
+                    white-space: normal;
+                    border-bottom: 1px solid var(--color-gray-200);
+
+                    &:last-child {
+                        border-bottom: none;
+                    }
+
+                    &.course-code {
+                        order: -2;
+                        min-height: 0;
+                        padding: 14px 16px 0;
+                        font-size: 11px;
+                        font-weight: 600;
+                        text-align: left;
+                        background: var(--bg-subtle);
+                        border-bottom: none;
+                    }
+
+                    &.course-details {
+                        order: -1;
+                        min-height: 0;
+                        padding: 4px 16px 12px;
+                        text-align: left;
+                        background: var(--bg-subtle);
+                        border-bottom: 1px solid var(--border-default);
+                    }
+
+                    &.course-schedule {
+                        align-items: flex-start;
+                        max-width: none;
+                        line-height: 1.45;
+                    }
+                }
+
+                .course-main .course-name {
+                    font-size: 14px;
+                }
+
+                .cell-label {
+                    display: block;
+                    flex-shrink: 0;
+                    font-size: 12px;
+                    font-weight: 700;
+                    letter-spacing: 0.04em;
+                    text-transform: uppercase;
+                    text-align: left;
+                    color: var(--text-muted);
+                }
+            }
+        }
+
+        .schedule-card {
+            display: none;
+        }
+
+        .schedule-mobile {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+
+            .schedule-day {
+                display: flex;
+                flex-direction: column;
+                background: var(--bg-page);
+                border: 1px solid var(--border-default);
+                border-radius: 12px;
+                overflow: hidden;
+
+                .day-label {
+                    padding: 10px 16px;
+                    font-size: 12px;
+                    font-weight: 700;
+                    letter-spacing: 0.04em;
+                    text-transform: uppercase;
+                    color: var(--text-primary);
+                    background: var(--bg-subtle);
+                    border-bottom: 1px solid var(--border-default);
+                }
+
+                .day-slot {
+                    min-height: 44px;
+                    display: flex;
+                    align-items: center;
+                    justify-content: space-between;
+                    gap: 12px;
+                    padding: 10px 16px;
+
+                    &:not(:last-child) {
+                        border-bottom: 1px solid var(--color-gray-200);
+                    }
+                }
+
+                .slot-time {
+                    font-size: 13px;
+                    font-weight: 600;
+                    font-variant-numeric: tabular-nums;
+                    color: var(--text-secondary);
+                }
+
+                .slot-code {
+                    padding: 3px 10px;
+                    font-size: 12px;
+                    font-weight: 700;
+                    font-variant-numeric: tabular-nums;
+                    color: var(--color-link);
+                    background: var(--color-navy-50);
+                    border: 1px solid var(--color-navy-200);
+                    border-radius: 999px;
+                }
+            }
         }
     }
 }

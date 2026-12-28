@@ -9,13 +9,15 @@ import PortalSidebar from './components/PortalSidebar.vue';
 export type PortalTab = 'home' | 'institutional';
 
 const activeTab = ref<PortalTab>('home');
+const isMenuOpen = ref(false);
 </script>
 
 <template>
     <div class="portal-layout">
-        <PortalSidebar v-model="activeTab"/>
+        <div v-if="isMenuOpen" class="sidebar-backdrop" @click="isMenuOpen = false"/>
+        <PortalSidebar v-model="activeTab" :open="isMenuOpen" @close="isMenuOpen = false"/>
         <main class="portal-main">
-            <PortalHeader/>
+            <PortalHeader @open-menu="isMenuOpen = true"/>
             <div class="main-scroll">
                 <PortalHome v-if="activeTab === 'home'"/>
                 <PortalInstitutional v-else/>
@@ -39,11 +41,24 @@ const activeTab = ref<PortalTab>('home');
     @media (max-width: 768px) {
         display: flex;
         flex-direction: column;
-        overflow-y: auto;
+    }
+}
+
+.sidebar-backdrop {
+    display: none;
+
+    @media (max-width: 768px) {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 40;
+        background: oklch(from var(--color-navy-950) l c h / 0.45);
     }
 }
 
 .portal-main {
+    min-height: 0;
+    flex: 1;
     display: flex;
     flex-direction: column;
     overflow: hidden;
@@ -54,10 +69,6 @@ const activeTab = ref<PortalTab>('home');
         radial-gradient(oklch(from var(--color-gray-400) l c h / 0.3) 1px, transparent 1px);
     background-position: 0 0, 0 0, 6px 6px;
     background-size: 100% 100%, 12px 12px, 12px 12px;
-
-    @media (max-width: 768px) {
-        overflow: visible;
-    }
 }
 
 .main-scroll {
@@ -83,7 +94,6 @@ const activeTab = ref<PortalTab>('home');
     }
 
     @media (max-width: 768px) {
-        overflow-y: visible;
         scrollbar-gutter: auto;
     }
 

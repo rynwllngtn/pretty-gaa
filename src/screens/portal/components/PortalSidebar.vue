@@ -3,6 +3,9 @@ import type { PortalTab } from "../PortalScreen.vue";
 import { getMenuGroups, getSidebarLinks, openAcademicIndices } from "../portal.parser.ts";
 import PortalMenuList from "./PortalMenuList.vue";
 
+defineProps<{ open: boolean }>();
+const emit = defineEmits<{ close: [] }>();
+
 const activeTab = defineModel<PortalTab>({ required: true });
 
 const navigationLinks = getSidebarLinks();
@@ -14,14 +17,24 @@ const tabs: { id: PortalTab; label: string }[] = [
 ];
 
 const recentLinks: any = [];
+
+function selectTab(id: PortalTab) {
+    activeTab.value = id;
+    emit('close');
+}
 </script>
 
 <template>
-    <aside class="portal-sidebar">
+    <aside class="portal-sidebar" :class="{ open }">
         <header class="sigaa-identification">
-            <div class="sigaa-name">
-                <strong>SIGAA</strong>
-                <span>UFCG</span>
+            <div class="sigaa-brand">
+                <div class="sigaa-name">
+                    <strong>SIGAA</strong>
+                    <span>UFCG</span>
+                </div>
+                <button type="button" class="close-menu" @click="emit('close')">
+                    ×
+                </button>
             </div>
             <p class="sigaa-description">Sistema Integrado de Gestão de Atividades Acadêmicas</p>
         </header>
@@ -44,7 +57,7 @@ const recentLinks: any = [];
                             type="button"
                             class="navigation-item"
                             :class="{ active: activeTab === tab.id }"
-                            @click="activeTab = tab.id"
+                            @click="selectTab(tab.id)"
                         >
                             {{ tab.label }}
                         </button>
@@ -93,10 +106,19 @@ const recentLinks: any = [];
     border-right: 3px solid var(--color-accent-strong);
 
     @media (max-width: 768px) {
-        overflow: visible;
+        position: fixed;
+        inset: 0 auto 0 0;
+        z-index: 50;
+        width: min(85vw, 340px);
         padding: 24px 0 20px;
-        border-right: none;
-        border-bottom: 2px solid var(--color-accent-strong);
+        transform: translateX(-100%);
+        visibility: hidden;
+        transition: transform 0.2s ease, visibility 0.2s ease;
+
+        &.open {
+            transform: translateX(0);
+            visibility: visible;
+        }
     }
 
     .sigaa-identification {
@@ -108,6 +130,37 @@ const recentLinks: any = [];
 
         @media (max-width: 768px) {
             padding: 0 20px;
+        }
+
+        .sigaa-brand {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .close-menu {
+            display: none;
+            width: 32px;
+            height: 32px;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            line-height: 1;
+            color: var(--text-on-dark-muted);
+            background: transparent;
+            border: 1px solid var(--border-on-dark);
+            border-radius: 8px;
+            cursor: pointer;
+
+            &:hover {
+                color: var(--text-on-dark);
+                background: var(--bg-sidebar-hover);
+            }
+
+            @media (max-width: 768px) {
+                display: flex;
+            }
         }
 
         .sigaa-name {
@@ -161,7 +214,6 @@ const recentLinks: any = [];
         }
 
         @media (max-width: 768px) {
-            overflow-y: visible;
             scrollbar-gutter: auto;
             padding: 20px 20px 0;
         }

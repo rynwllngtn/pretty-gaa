@@ -1,9 +1,7 @@
-import { getOriginalHref, getOriginalText, queryAllOriginalDom, queryOriginalDom } from '@/core/dom.parser.ts';
+import { getOriginalText, queryAllOriginalDom, queryOriginalDom } from '@/core/dom.parser.ts';
 
 export function getReportHeaderInfo() {
     return {
-        originLabel: getOriginalText('#relatorio-cabecalho #ufrn a'),
-        originHref: getOriginalHref('#relatorio-cabecalho #ufrn a'),
         issuedAt: getOriginalText('#relatorio-cabecalho .dataAtual'),
         goBack: () => window.history.back(),
         print: () => window.print(),

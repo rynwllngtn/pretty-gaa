@@ -31,8 +31,9 @@ const grades = getAllGrades();
                     </thead>
                     <tbody>
                         <tr v-for="row in semester.rows">
-                            <td v-for="cell in row" :class="[cell.type, { empty: cell.isEmpty }]">
-                                <span>{{ cell.value }}</span>
+                            <td v-for="(cell, i) in row" :class="[cell.type, { empty: cell.isEmpty }]">
+                                <span class="cell-label">{{ semester.headers[i]?.label }}</span>
+                                <span class="cell-value">{{ cell.value }}</span>
                             </td>
                         </tr>
                     </tbody>
@@ -212,6 +213,10 @@ const grades = getAllGrades();
             font-size: 13px;
             color: var(--text-primary);
 
+            .cell-label {
+                display: none;
+            }
+
             &.code {
                 font-variant-numeric: tabular-nums;
                 color: var(--text-muted);
@@ -222,32 +227,33 @@ const grades = getAllGrades();
                 color: var(--text-primary);
             }
 
-            &.unit span {
+            &.unit .cell-value {
                 display: inline-block;
-                min-width: 40px;
-                padding: 3px 8px;
+                min-width: 44px;
+                padding: 3px 10px;
                 font-weight: 700;
+                text-align: center;
                 color: var(--color-link);
                 background: var(--color-navy-50);
                 border: 1px solid var(--color-navy-200);
                 border-radius: 999px;
             }
 
-            &.summary span {
+            &.summary .cell-value {
                 font-weight: 700;
                 color: var(--color-primary);
             }
 
-            &.summary:last-child span {
+            &.summary:last-child .cell-value {
                 font-size: 11px;
             }
 
-            &.empty span {
+            &.empty .cell-value {
                 font-weight: 500;
                 color: var(--text-muted);
             }
 
-            &.unit.empty span {
+            &.unit.empty .cell-value {
                 background: var(--bg-subtle);
                 border-color: var(--border-default);
             }
@@ -291,6 +297,121 @@ const grades = getAllGrades();
 
             & tbody td {
                 font-size: 11px;
+            }
+        }
+    }
+
+    @media screen and (max-width: 768px) {
+        .table-card {
+            background: transparent;
+            border: none;
+            overflow-x: visible;
+        }
+
+        .grades-table {
+            display: block;
+            min-width: 0;
+
+            & thead {
+                display: none;
+            }
+
+            & tbody {
+                display: flex;
+                flex-direction: column;
+                gap: 12px;
+
+                & tr {
+                    display: flex;
+                    flex-direction: column;
+                    background: var(--bg-page);
+                    border: 1px solid var(--border-default);
+                    border-radius: 12px;
+                    overflow: hidden;
+
+                    &:nth-child(even) {
+                        background: var(--bg-page);
+                    }
+
+                    &:not(:last-child) td.code,
+                    &:not(:last-child) td:last-child {
+                        border-bottom: none;
+                    }
+                }
+
+                & td {
+                    min-height: 44px;
+                    display: flex;
+                    align-items: center;
+                    justify-content: space-between;
+                    gap: 12px;
+                    padding: 10px 16px;
+                    text-align: right;
+                    white-space: normal;
+                    border-bottom: 1px solid var(--color-gray-200);
+
+                    &:last-child {
+                        border-bottom: none;
+                    }
+
+                    &.code,
+                    &.unit,
+                    &.summary:nth-last-child(4),
+                    &.summary:nth-last-child(2),
+                    &.summary:nth-last-child(3),
+                    &.summary:last-child {
+                        width: auto;
+                    }
+
+                    &.subject + .unit,
+                    &:not(.summary) + .summary {
+                        border-left: none;
+                    }
+
+                    &.code {
+                        order: -2;
+                        min-height: 0;
+                        padding: 14px 16px 0;
+                        font-size: 11px;
+                        font-weight: 600;
+                        text-align: left;
+                        background: var(--bg-subtle);
+                        border-bottom: none;
+                    }
+
+                    &.subject {
+                        order: -1;
+                        min-height: 0;
+                        padding: 2px 16px 12px;
+                        font-size: 14px;
+                        text-align: left;
+                        background: var(--bg-subtle);
+                        border-bottom: 1px solid var(--border-default);
+                    }
+
+                    &.summary:last-child {
+                        padding-right: 16px;
+
+                        .cell-value {
+                            font-size: 13px;
+                        }
+                    }
+
+                    .cell-label {
+                        display: block;
+                        font-size: 12px;
+                        font-weight: 700;
+                        letter-spacing: 0.04em;
+                        text-transform: uppercase;
+                        text-align: left;
+                        color: var(--text-muted);
+                    }
+
+                    &.code .cell-label,
+                    &.subject .cell-label {
+                        display: none;
+                    }
+                }
             }
         }
     }
