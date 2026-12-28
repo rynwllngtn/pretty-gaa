@@ -6,5 +6,6 @@ export default defineConfig({
   manifest: {
     name: 'PrettyGaa',
     description: 'Interface modernizada para o SIGAA',
+    permissions: ['storage', 'activeTab'],
   },
 });

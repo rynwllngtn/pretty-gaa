@@ -1,6 +1,6 @@
 @import './styles/colors.css';
 
-:host {
+:root {
     font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif !important;
     color: var(--text-primary) !important;
 }
