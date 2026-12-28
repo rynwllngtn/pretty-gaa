@@ -10,11 +10,12 @@ export default defineContentScript({
     runAt: 'document_start',
 
     async main(ctx) {
-        if (!(await isExtensionEnabled())) return;
-
         const cloak = applyCloak();
-        const viewport = await applyViewportMeta();
+
         try {
+            if (!(await isExtensionEnabled())) return;
+
+            const viewport = await applyViewportMeta();
             await waitForOriginalDOM();
             const currentPage = detectPage();
             if (getScreen(currentPage)) {
