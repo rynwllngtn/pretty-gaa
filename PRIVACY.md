@@ -5,7 +5,7 @@
 ## Introdução
 
 Esta política descreve como a extensão **PrettyGaa** trata informações durante o uso no navegador.  
-O PrettyGaa é um projeto independente e de código aberto, sem vínculo oficial com a UFCG ou a UFRN, com a finalidade única de modernizar a interface do SIGAA em desktop e mobile.
+O PrettyGaa é um projeto independente e de código aberto, sem vínculo oficial com a UFRN ou com as instituições que utilizam o SIGAA, com a finalidade única de modernizar a interface do sistema em desktop e mobile.
 
 ## Dados e armazenamento
 

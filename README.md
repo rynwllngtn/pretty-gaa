@@ -59,7 +59,7 @@ O DOM original continua oculto na página, mantendo formulários, sessões, link
 | `src/components/` | Componentes compartilhados entre as telas. |
 | `src/entrypoints/` | Pontos de entrada do content script e do popup. |
 | `src/screens/` | Telas e parsers de cada área do SIGAA. |
-| `src/styles/` | Tokens de cores e estilos base. |
+| `src/styles/` | Tokens de cores compartilhados. |
 
 ## Desenvolvimento
 
@@ -77,7 +77,7 @@ npm run dev   # npm run dev:firefox
 ```
 
 ### Build e validação
-Roda a checagem estrita de tipos (`vue-tsc --noEmit`), gera os builds finais em `.output/chrome-mv3/` e `.output/firefox-mv2/` ou empacota os `.zip` prontos para envio às lojas e Releases:
+Roda a checagem de tipos, gera os builds finais em `.output/` ou empacota os `.zip` prontos para publicação:
 
 ```bash
 npm run compile
