@@ -3,6 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "description": "PrettyGaa - Interface modernizada para o SIGAA",
+  "license": "MIT",
   "type": "module",
   "scripts": {
     "dev": "wxt",
