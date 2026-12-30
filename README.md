@@ -3,7 +3,7 @@
 ![TypeScript](https://img.shields.io/badge/TypeScript-blue?style=for-the-badge&logo=typescript&logoColor=white)
 ![Vue.js](https://img.shields.io/badge/Vue.js-4FC08D?style=for-the-badge&logo=vuedotjs&logoColor=white)
 ![WXT](https://img.shields.io/badge/WXT-26A269?style=for-the-badge&logo=wxt&logoColor=white)
-![Status](https://img.shields.io/badge/Status-EM%20CONSTRUÇÃO-success?style=for-the-badge)
+![Versão](https://img.shields.io/github/v/release/rynwllngtn/pretty-gaa?label=Vers%C3%A3o&style=for-the-badge&color=success)
 
 O PrettyGaa é uma extensão de navegador feita para deixar o **SIGAA** mais agradável e fácil de usar tanto no computador quanto no celular.  
 Quem usa o sistema todo dia conhece bem o visual antigo e o quanto ele aperta em telas menores. A ideia aqui é modernizar essa experiência sem quebrar nada do que já funciona por baixo.
