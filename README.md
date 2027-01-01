@@ -26,8 +26,8 @@ O PrettyGaa é totalmente gratuito, com instalação em um clique e atualizaçõ
 
 | Navegador | Link |
 | --- | --- |
-| Chromium (Chrome, Edge, Brave...) | Em breve na Chrome Web Store |
-| Firefox (desktop e Android) | Em breve no Firefox Add-ons |
+| Chromium (Chrome, Edge, Brave...) | [Chrome Web Store](https://chromewebstore.google.com/detail/prettygaa/mmigphepnhjcpimhdbbomiipihpbbdlf) |
+| Firefox (desktop e Android) | [Firefox Add-ons](https://addons.mozilla.org/pt-BR/firefox/addon/prettygaa/) |
 
 ### Instalação manual
 Baixe o `.zip` da [última Release](https://github.com/rynwllngtn/pretty-gaa/releases/latest) e extraia em uma pasta fixa (se mover ou apagar depois, a extensão para de funcionar).
